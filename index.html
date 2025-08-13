@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wingo Predictor (Demo)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            max-width: 450px;
+            margin: auto;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        input {
+            padding: 8px;
+            width: 80%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .green { color: green; }
+        .red { color: red; }
+        .violet { color: purple; font-weight: bold; }
+        h1 {
+            color: #222;
+        }
+        /* Footer styling */
+        .footer {
+            margin-top: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6600;
+            text-shadow: 0 0 5px #ffcc00, 0 0 10px #ff6600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Wingo Predictor</h1>
+    <div>
+        <button onclick="selectGame('30s')">Wingo 30 Second</button>
+        <button onclick="selectGame('1m')">Wingo 1 Minute</button>
+    </div>
+
+    <p>Enter Last 3 Digits of Period Number:</p>
+    <input type="number" id="period" placeholder="e.g. 372">
+    <br>
+    <button onclick="predict()">Analyze</button>
+
+    <div class="result" id="status"></div>
+
+    <!-- Footer Text -->
+    <div class="footer">THIS HACK MADE BY - HASSAN</div>
+</div>
+
+<script>
+let selectedGame = null;
+
+function selectGame(gameType) {
+    selectedGame = gameType;
+    document.getElementById("status").innerHTML = `Selected: ${gameType === '30s' ? 'Wingo 30 Second' : 'Wingo 1 Minute'}`;
+    document.getElementById("status").className = "result";
+}
+
+function predict() {
+    let period = document.getElementById("period").value.trim();
+    let status = document.getElementById("status");
+
+    if (!selectedGame) {
+        status.innerHTML = "Please select a game type first!";
+        status.className = "result";
+        return;
+    }
+
+    if (period.length !== 3) {
+        status.innerHTML = "Enter exactly last 3 digits!";
+        status.className = "result";
+        return;
+    }
+
+    status.innerHTML = "Analyzing...";
+    status.className = "result";
+
+    setTimeout(() => {
+        // Normal outcomes
+        let outcomes30s = [
+            {text: "Small - Green", class: "green"},
+            {text: "Big - Red", class: "red"},
+            {text: "Small - Red", class: "red"},
+            {text: "Big - Green", class: "green"}
+        ];
+
+        let outcomes1m = [
+            {text: "Big - Green", class: "green"},
+            {text: "Small - Red", class: "red"},
+            {text: "Big - Red", class: "red"},
+            {text: "Small - Green", class: "green"}
+        ];
+
+        // Rare Violet combos (No plain Violet)
+        let rareVioletCombos = [
+            {text: "Violet + Green", class: "violet"},
+            {text: "Violet + Red", class: "violet"}
+        ];
+
+        let pool = selectedGame === '30s' ? outcomes30s : outcomes1m;
+
+        // Probability logic (5% chance for Violet combos)
+        let randomChance = Math.random();
+        let result;
+        if (randomChance < 0.05) {
+            result = rareVioletCombos[Math.floor(Math.random() * rareVioletCombos.length)];
+        } else {
+            result = pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        status.innerHTML = `${selectedGame === '30s' ? 'Wingo 30s' : 'Wingo 1m'} Prediction: ${result.text}`;
+        status.className = "result " + result.class;
+    }, 1500);
+}
+</script>
+
+</body>
+</html>
